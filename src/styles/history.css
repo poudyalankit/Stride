@@ -1,0 +1,20 @@
+#historyPage{max-width:660px;margin:auto}
+.historyTop{position:sticky;top:0;z-index:1;background:var(--bg);padding:env(safe-area-inset-top) 0 10px}
+#historyTabs{display:flex;padding:3px;border-radius:12px;background:var(--line);margin-top:14px}
+#historyTabs button{flex:1;color:var(--ink);min-height:38px;font-size:.9rem;border-radius:9px}
+#historyTabs [aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px #0002;font-weight:600}
+.historyDate{color:var(--sub);font-size:.88rem;min-height:44px;margin:6px 4px 0}
+#records .group>*+*{border-top:1px solid var(--line)}
+#records summary{cursor:pointer;list-style:none}
+#records summary::-webkit-details-marker{display:none}
+#records details[open] summary>svg{transform:rotate(180deg)}
+.review{margin-left:33px;padding-bottom:6px;overflow-wrap:anywhere}
+.review div{padding:9px 0;border-top:1px solid var(--line)}
+.review b,.dayTotal{font-size:.91rem;font-weight:600}
+.dayTotal{padding:14px 0;font-variant-numeric:tabular-nums}
+#older{width:100%;margin-top:14px}
+@media(max-width:430px){
+ .toolbar{gap:11px;font-size:.9rem}
+ #title{font-size:clamp(1.45rem,7.4vw,2rem)}
+ #dateLabel{font-size:.9rem}
+}

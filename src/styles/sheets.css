@@ -1,0 +1,90 @@
+/* Entry sheets */
+dialog:has(.entry){padding-top:0}
+.entryBar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:5px;position:sticky;top:0;background:var(--bg);z-index:2;min-height:65px;margin-bottom:5px}
+.entryBar h2#sheetTitle{font-size:1rem;line-height:1.2;font-weight:600;margin:0;text-align:center}
+.entryBar button:first-child{justify-self:start;font-weight:400}
+.entryBar button:last-child{justify-self:end;font-weight:600}
+.entry label{font-size:.87rem}
+.entry input{color:var(--ink)}
+.entry .split>label{min-width:0}
+.entry #delete,.favoriteToggle{width:100%;border-radius:13px;min-height:50px;background:var(--card);margin-top:16px}
+.entry .favoriteToggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;font-size:1rem;color:var(--ink)}
+.favoriteToggle input[type=checkbox]{appearance:none;-webkit-appearance:none;display:block;margin:0;padding:2px;border-radius:20px;min-height:31px;height:31px;width:51px;flex:none;background:#86868b66}
+.favoriteToggle input:before{content:"";display:block;width:27px;height:27px;background:white;border-radius:50%;box-shadow:0 2px 5px #0003}
+.favoriteToggle input:checked{background:#34c759}
+.favoriteToggle input:checked:before{transform:translateX(20px)}
+.sheetbar{min-height:56px}
+.sheetbar b{font-weight:600}
+#session{touch-action:pan-y}
+#session .caption{margin-top:6px}
+.exerciseTitle{margin:5px 0 14px}
+.set.head span{font-size:.8rem}
+.set b{font-weight:500}
+.sets .set input{font-variant-numeric:tabular-nums}
+#previous,#forward{border-radius:24px}
+.liftActions{background:var(--card);border-radius:15px;margin-top:12px}
+@media(max-width:385px){
+ #title{font-size:1.67rem}
+ #stats{gap:12px}
+ #stats b{font-size:.8rem}
+ .pair .weekProgress{font-size:.79rem;gap:4px 8px}
+ .work{gap:10px}
+}
+@media(max-width:355px){
+ #title{font-size:1.48rem}
+ .toolbar{gap:5px}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes sheetIn{from{opacity:.6;transform:translate3d(0,36px,0)}}
+ @keyframes shadeIn{from{background-color:transparent}}
+ @keyframes popDate{from{transform:scale(.82)}70%{transform:scale(1.055)}}
+ dialog[open]{animation:sheetIn .24s cubic-bezier(.16,.85,.23,1)}
+ dialog[open]::backdrop{animation:shadeIn .22s ease-out}
+ #days [aria-pressed=true] span{animation:popDate .23s ease-out}
+ .track i{transition:transform .36s cubic-bezier(.18,.8,.22,1)}
+ .favoriteToggle input:before,#records summary>svg{transition:transform .19s ease-out}
+ .favoriteToggle input{transition:background-color .16s}
+ details[open]>.review{animation:reveal .17s ease-out}
+ button,.primary{transition:opacity .13s ease,scale .2s cubic-bezier(.2,.9,.25,1)}
+ button:active{scale:.975;opacity:.62;transition-duration:50ms}
+ output:not([hidden]){animation:shadeIn .18s ease}
+}
+#records>div[aria-hidden]{height:0;overflow:clip;content-visibility:hidden}
+@supports not (content-visibility:hidden){#records>div[aria-hidden]{display:none}}
+#records>div{contain:layout paint}
+
+#dashboard, #historyPage{min-width:0}
+.installed body{overflow-x:clip}
+
+@media(min-width:800px){
+ #dashboard main{grid-template-rows:auto auto auto auto}
+ #dashboard main>section:not(.log){display:grid;grid-row:span 3;grid-template-rows:subgrid}
+ #training{display:flex;flex-direction:column}
+ #training .work{flex:1}
+ #favorites{flex-wrap:wrap;gap:6px;overflow:visible;margin-top:10px}
+ #favorites:empty{margin:0}
+ #favorites button{margin:0;min-height:36px;max-width:100%}
+}
+@media(hover:hover) and (pointer:fine){
+ button:enabled:hover,summary:hover{filter:brightness(.89)}
+ :is(.row,.prefRow,summary):hover>svg,.prefRow:hover .prefLabel>svg{color:var(--blue);opacity:1}
+ #days button:not([aria-pressed=true]):hover span,#favorites button:hover{background:var(--tint);color:var(--blue)}
+ :is(.heading,.pair,.toolbar) button:hover,#dateLabel:hover{text-decoration:underline;text-underline-offset:3px}
+ .favoriteToggle,.favoriteToggle input{cursor:pointer}
+}
+
+dialog.decision{margin:auto;padding:0;width:min(290px,88vw);border-radius:20px;text-align:center;background:var(--card);scroll-padding:0}
+.decision h2{font-size:1rem;font-weight:600;margin:20px 16px 5px}
+.decision p{font-size:.82rem;line-height:1.35;padding:0 18px 19px;overflow-wrap:anywhere}
+.decision form>div{display:flex;border-top:1px solid var(--line)}
+.decision button{flex:1;min-height:48px;font-weight:400}
+.decision button:first-child{font-weight:600;border-right:1px solid var(--line)}
+.decision::backdrop{background:#0006}
+#list,#library{position:relative}
+:is(#list,#library) .row{touch-action:pan-y pinch-zoom;-webkit-user-select:none;user-select:none}
+.swipeDelete{position:absolute;right:0;width:84px;background:#db3029;color:white;min-height:0}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes confirmIn{from{opacity:.3;transform:scale(1.08)}}
+ dialog.decision[open]{animation:confirmIn .18s ease-out}
+ :is(#list,#library) .row:not(.dragging),:is(#list,#library):not(:has(.dragging)) .swipeDelete{transition:transform .2s cubic-bezier(.2,.8,.25,1),opacity .12s}
+}

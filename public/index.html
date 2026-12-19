@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stride</title>
+<meta name="apple-mobile-web-app-title" content="Stride">
+<meta name="theme-color" media="(prefers-color-scheme:light)" content="#f2f2f7">
+<meta name="theme-color" media="(prefers-color-scheme:dark)" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<nav id="dock" aria-label="Stride">
+ <strong><img src="/icon.svg" width="31" height="31" alt="">Stride</strong>
+ <button id="homeLink" aria-current="page">Today</button>
+ <button id="historyLink">History</button>
+ <button id="settings">Settings</button>
+</nav>
+<div id="dashboard">
+<header>
+ <div><h1 id="title">Today</h1>
+ <button id="dateLabel" aria-controls="calendar" aria-expanded="false"></button></div>
+ <div class="toolbar"><button id="today">Today</button></div>
+</header>
+<nav id="calendar" aria-label="Week">
+ <button id="prev" aria-label="Previous week"></button>
+ <b id="monthTitle" aria-live="polite"></b>
+ <div id="days"></div>
+ <button id="next" aria-label="Next week"></button>
+ <div class="legend">
+  <span><i class="lift"></i>Lift</span><span><i class="run"></i>Run</span><span><i class="nutrition"></i>Nutrition goals</span>
+ </div>
+</nav>
+<main>
+ <section>
+  <div class="heading"><h2>Training</h2><button id="choose">Switch</button></div>
+  <div class="group" id="training"></div>
+ </section>
+ <section>
+  <div class="heading"><h2>Nutrition</h2><button id="targets">Set goals</button></div>
+  <div class="group"><div id="stats"><div class="calories"><b></b><strong></strong><small></small><div class="track"><i></i></div></div><div class="protein"><b></b><strong></strong><small></small><div class="track"><i></i></div></div></div><div class="pair"><button data-new="meal">Add Meal</button><button id="meals">Saved Meals</button></div></div>
+  <div id="favorites"></div>
+ </section>
+ <section class="log">
+  <div class="heading"><h2>Daily Log</h2><button data-new="weight">Add Weight</button></div>
+  <div class="group" id="list"></div>
+ </section>
+</main>
+</div>
+<div id="historyPage" hidden>
+ <div class="historyTop">
+  <header><h1>History</h1></header>
+  <div id="historyTabs" role="group" aria-label="History type">
+   <button data-history="workouts">Workouts</button>
+   <button data-history="nutrition">Nutrition</button>
+   <button data-history="weight">Weight</button>
+  </div>
+ </div>
+ <div id="records"></div>
+ <button id="older">Show older days</button>
+</div>
+<div id="settingsPage" hidden></div>
+<footer><button id="status">Connecting…</button></footer>
+<dialog aria-labelledby="sheetTitle"><div class="grip" aria-hidden="true"></div><form id="editor" novalidate></form></dialog>
+<output hidden></output>
+</body></html>

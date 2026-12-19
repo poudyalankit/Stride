@@ -7,7 +7,7 @@
       "binding": "DB",
       "database_name": "stride-fitness",
       "database_id": "027ca26b-9a04-4685-a3d7-fb29a9eb9974",
-      "migrations_dir": "drizzle"
+      "migrations_dir": "migrations"
     }
   ],
   "vars": {

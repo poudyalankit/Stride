@@ -1,9 +1,10 @@
 {
   "name": "stride",
   "scripts": {
-    "build": "node build-cloud.js",
-    "test": "npm run build && node test.js && node cloud-test.js && node reminders-test.js",
-    "bench": "node speed-test.js"
+    "build": "node scripts/build.js --cloud",
+    "start": "node scripts/build.js && node scripts/local.js --serve",
+    "test": "npm run build && node tests/test.js && node tests/cloud-test.js && node tests/reminders-test.js && node tests/offline-test.js && node tests/push-runtime-test.mjs",
+    "bench": "node tests/benchmarks/speed-test.js"
   },
   "type": "module",
   "private": true,

@@ -6,4 +6,10 @@ These days, I mostly open Stride to check my progress. I let my own AI agent han
 
 You can also log everything yourself. Set up your own workouts, choose weekly lifting and running goals, and track calories, protein, and weight. Stride works offline and syncs across devices when you reconnect.
 
-[Open Stride](https://stride.ankitpoudyal.com) · [Development guide](DEVELOPMENT.md)
+<p align="center">
+  <img src="docs/screenshots/today.jpg" width="31%" alt="Daily dashboard with weekly progress, calories and protein">
+  <img src="docs/screenshots/workout.jpg" width="31%" alt="Logging bench press sets alongside previous results">
+  <img src="docs/screenshots/history.jpg" width="31%" alt="Workout history with a run and an expanded lifting session">
+</p>
+
+[Open Stride](https://stride.ankitpoudyal.com) · [Development guide](docs/DEVELOPMENT.md)

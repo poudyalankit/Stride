@@ -1,0 +1,90 @@
+/* Touch surfaces and system colors */
+/* Allow vertical rubber-banding while keeping horizontal gestures in the app.
+   A one-pixel scroll range keeps short tabs such as Settings scrollable on iOS. */
+.installed,.installed body{overscroll-behavior:none contain;touch-action:pan-x pan-y}
+.installed body{min-height:calc(100dvh + 1px)}
+.installed dialog{touch-action:pan-x pan-y}
+.installed input,.installed textarea{font-size:max(16px,1rem)}
+button,summary,a,input,label,select,textarea,dialog{-webkit-tap-highlight-color:transparent}
+:where(button,summary,a,input,textarea,select):focus-visible,.goalMode input:focus-visible+span{
+ outline:2px solid var(--blue);outline-offset:-2px
+}
+dialog:focus,:root:is([data-input=touch],[data-input=mouse]) :focus,
+:root:is([data-input=touch],[data-input=mouse]) .goalMode input:focus+span{outline:none}
+input,textarea{caret-color:var(--blue)}
+dialog :is(input:not([type=checkbox],[type=radio]),textarea):focus{
+ background-color:color-mix(in srgb,var(--blue) 6%,var(--card))
+}
+dialog{scroll-padding-block:76px 20px}
+@media(pointer:coarse){
+ :is(button,summary,header,.heading,.sheetbar,.prefsBar,.entryBar,.caption,.set.head,.goalMode,.favoriteToggle,#stats,.work,.legend,.exerciseTitle){
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none
+ }
+ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+ dialog :is(input,textarea,select){font-size:max(16px,1rem)}
+}
+body{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+#dashboard>header,#historyPage header{min-height:60px}
+#title{font-size:2rem;line-height:1.1}
+#dateLabel{min-height:34px;font-size:.95rem}
+#calendar{touch-action:pan-y;margin-top:12px;padding-block:8px;border-radius:18px}
+#calendar:not(.expanded) #days button{padding:3px 0}
+#days button[aria-pressed=true] small{font-weight:600;color:var(--blue)}
+#days span{font-weight:500}
+#days button[aria-pressed=true] span{font-weight:600}
+.heading{margin:14px 2px 2px}
+.heading h2{font-size:1.25rem}
+.heading button,.pair button,#dateLabel{font-weight:400}
+.group{border-radius:17px}
+.work{min-height:80px}
+.work small,.row small{margin-top:2px}
+.tile{border-radius:13px;background:#24b966;color:#fff;width:44px;height:44px}
+.work .primary{min-height:38px;padding-inline:19px}
+.pair .weekProgress{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-start;font-variant-numeric:tabular-nums;font-size:.84rem;color:var(--sub)}
+.weekCaption{width:100%;font-size:.76rem;text-align:left}
+#training .weekProgress{row-gap:1px;padding-block:7px}
+.weeklyStat{display:inline-flex;align-items:center;gap:3px}
+.weeklyStat.reached{color:#198343}
+@media(prefers-color-scheme:dark){.weeklyStat.reached{color:#30d158}}
+#training .pair [data-new]{flex:none}
+#training .pair .weekProgress+button:before{display:none}
+#training .weekProgress[hidden]+button{width:100%}
+#training .weekProgress[hidden]{display:none}
+.entry .weeklyFields label{display:flex;align-items:center;justify-content:space-between;color:var(--ink);font-size:1rem;margin:0;min-height:56px}
+.weeklyFields label+label{border-top:1px solid var(--line)}
+.entry .weeklyFields input{margin:0;text-align:right;max-width:5rem;padding:0;color:var(--blue);background:none;font-variant-numeric:tabular-nums;appearance:textfield}
+.weeklyFields input::-webkit-inner-spin-button{-webkit-appearance:none}
+.prefGlyph.run{background:#ff9500}
+#stats{align-items:stretch;gap:22px;padding:16px 0}
+#stats>div{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+#stats b{min-height:22px;font-size:.88rem;line-height:1.2;flex-wrap:wrap}
+#stats strong{font-size:1.8rem;line-height:1.16;font-weight:650;margin:5px 0 1px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;max-width:100%}
+#stats small{font-size:.82rem;margin-bottom:10px}
+.track{width:100%;height:6px;margin-top:auto}
+.track i{transform-origin:left;transform:scaleX(var(--progress,0))}
+#stats+.pair button{font-weight:500}
+#favorites{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+#favorites::-webkit-scrollbar{display:none}
+#favorites button{flex:none;max-width:80%;min-height:40px;font-weight:400;scroll-snap-align:start}
+#favorites button span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.symbol{border-radius:8px;width:31px;height:31px}
+.symbol,.symbol.meal,.symbol.saved{background:#007aff;color:white}
+.symbol.meal,.symbol.saved{background:#ff9500}
+.symbol.liftA,.symbol.liftB{background:#24b966}
+.symbol.goals{background:#af52de}
+.symbol.run{background:#5856d6}
+.symbol.weight{background:#00a9bb}
+.row{font-weight:400;min-height:60px}
+.row>svg{opacity:.65}
+#list .row small:nth-of-type(2){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.review{margin-left:43px}
+.historyTop{padding-top:calc(env(safe-area-inset-top) + 4px)}
+#historyTabs{margin-top:4px}
+#historyTabs button{min-height:36px}
+.historyDate{font-size:.95rem;color:var(--ink);font-weight:600}
+.historyDate svg{color:var(--sub)}
+.dayTotal{color:var(--sub);font-weight:500}
+.iconChoice{display:flex;align-items:center;gap:16px;padding:15px}
+.iconChoice img{border-radius:17px}
+.iconChoice small{margin-top:4px}
+#saveBlue{color:var(--blue)}

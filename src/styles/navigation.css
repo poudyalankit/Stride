@@ -1,0 +1,120 @@
+/* Stride shell. Frost only the floating surfaces, not scrolling lists. */
+:root{
+ --glass:rgba(249,250,254,.76);--edge:#ffffffed;--shade:#17356820;
+ --plate:#fff;--shine:#ffffffab;--ring:#172c4c0a;
+ --lift:0 5px 24px var(--shade),0 0 0 .5px var(--ring),inset 0 1px 1px var(--edge);
+ --glassFilter:blur(23px) saturate(180%);
+ /* The outer glass can sit in the home-indicator inset. Keep the controls above it. */
+ --dock-gap:max(10px,calc(env(safe-area-inset-bottom,0px) - 14px));
+ --dock-height:62px;
+}
+@media(prefers-color-scheme:dark){
+ :root{--glass:rgba(37,38,44,.75);--edge:#ffffff36;--shade:#0006;--plate:#ffffff21;--shine:#ffffff0d;--ring:#ffffff14}
+}
+body{padding-bottom:calc(var(--dock-height) + var(--dock-gap) + 26px);min-height:100dvh}
+@media(prefers-color-scheme:light){
+ body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse 110% 64% at 4% 0,#cddfff88,transparent 76%);pointer-events:none}
+}
+#calendar,.group,.prefGroup,#favorites button,#historyTabs{box-shadow:0 0 0 .5px var(--ring),0 2px 6px #12254804}
+#calendar,.group,.prefGroup{border-radius:21px}
+#calendar{background:color-mix(in srgb,var(--card) 79%,transparent)}
+#dock,.decision[open],dialog[open]:not(.decision),.historyTop{
+ -webkit-backdrop-filter:var(--glassFilter);backdrop-filter:var(--glassFilter)
+}
+#dock{
+ position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:var(--dock-gap);
+ display:grid;grid-template-columns:repeat(3,1fr);width:min(392px,calc(100% - 38px));padding:5px;margin:0;border-radius:44px;
+ background:linear-gradient(163deg,var(--shine),transparent 40%),var(--glass);
+ box-shadow:var(--lift),inset 0 -1px 1px var(--shine);isolation:isolate
+}
+#dock strong{display:none}
+#dock button{width:auto;border-radius:36px;background:none;color:var(--ink);font-size:.68rem;gap:2px;font-weight:550;flex-direction:column;height:calc(var(--dock-height) - 10px);letter-spacing:.005em}
+#dock button[aria-current]{color:var(--blue);font-weight:650}
+#dock:before{content:"";position:absolute;left:5px;top:5px;width:calc((100% - 10px)/3);height:calc(100% - 10px);border-radius:36px;z-index:-1;
+ background:linear-gradient(155deg,var(--shine),transparent),color-mix(in srgb,var(--blue) 9%,var(--plate));box-shadow:inset 0 1px 2px var(--edge),0 1px 5px var(--ring);
+ transform:translateX(calc(var(--tab,0)*100%))}
+#settingsPage{max-width:600px;margin:auto}
+#settingsPage header{min-height:60px;margin-bottom:16px}
+#settingsPage .prefGroup>button{min-height:56px}
+.prefGlyph.liftA{background:#25b761}
+.historyTop{margin:0 -12px;padding:calc(env(safe-area-inset-top) + 6px) 12px 12px;background:color-mix(in srgb,var(--bg) 68%,transparent);border-radius:0 0 22px 22px}
+#historyTabs{background:color-mix(in srgb,var(--sub) 15%,transparent);border-radius:28px}
+#historyTabs button{border-radius:28px}
+#historyTabs button[aria-pressed=true]{box-shadow:var(--lift);background:var(--plate)}
+output{bottom:calc(var(--dock-height) + var(--dock-gap) + 14px);z-index:6}
+dialog[open]:not(.decision),dialog.decision[open]{background:color-mix(in srgb,var(--bg) 85%,transparent);box-shadow:var(--lift),0 24px 72px #0002}
+dialog[open]:not(.decision){border-radius:28px}
+dialog::backdrop{background:#070c1a54}
+dialog.decision[open]{background:var(--glass)}
+dialog .sheetbar,dialog .entryBar,dialog .prefsBar{background:transparent;isolation:isolate}
+dialog :is(.sheetbar,.entryBar,.prefsBar):before{content:"";position:absolute;inset:0 -22px;pointer-events:none;z-index:-1;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(15px);backdrop-filter:blur(15px)}
+dialog .sheetbar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.entryBar button:last-child:not(:disabled){background:var(--blue);color:var(--card);padding-inline:15px;border-radius:24px;min-height:36px;font-size:.9rem}
+.entryBar button:first-child{font-size:.94rem}
+.newPlan{width:100%;font-size:.92rem}
+.newPlan{border-radius:18px;background:var(--card);margin-top:12px;min-height:50px}
+.moveLabels,.moveRow{display:grid;grid-template-columns:minmax(0,1fr) 48px 40px 40px;gap:3px;align-items:center}
+.moveLabels{color:var(--sub);font-size:.82rem;margin:18px 0 5px}
+.moveLabels span+span{text-align:center}
+.moveRow{padding:4px 0}
+.moveRow input{margin:0;padding-inline:10px}
+.moveRow input[type=number]{text-align:center;appearance:textfield}
+.moveRow input::-webkit-inner-spin-button{-webkit-appearance:none}
+[data-up] svg{transform:rotate(90deg)}
+[data-remove]{color:var(--red)}
+.moveRow:first-child [data-up],.moveRow:only-child [data-remove]{visibility:hidden}
+.grip{display:none}
+@media(max-width:799px){
+ dialog[open]:not(.decision){margin:auto 0 0;max-width:100%;width:100%;border-radius:30px 30px 0 0;padding:0 17px calc(18px + env(safe-area-inset-bottom));max-height:calc(96dvh - env(safe-area-inset-top))}
+ .grip{display:grid;height:21px;place-items:center;margin:0 -17px;touch-action:none;cursor:grab}
+ .grip:after{content:"";width:37px;height:5px;background:color-mix(in srgb,var(--sub) 46%,transparent);border-radius:5px}
+ dialog :is(.sheetbar,.entryBar,.prefsBar){touch-action:none;min-height:54px}
+ .entryBar h2#sheetTitle{max-width:40vw}
+}
+@media(pointer:coarse),(max-width:799px){
+ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+ body input,body textarea,body [contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+}
+button,summary,.grip,.moveLabels,header,.heading,.sheetbar,.entryBar,.prefsBar,#dock{-webkit-user-select:none;user-select:none}
+@media(min-width:800px){
+ body{max-width:1230px;padding:40px 38px 48px 260px}
+ #dock{top:38px;left:max(20px,calc(50% - 595px));bottom:auto;width:210px;transform:none;display:flex;flex-direction:column;align-items:stretch;padding:10px;border-radius:26px}
+ #dock strong{display:flex;height:62px;align-items:center;gap:12px;padding:0 14px 10px;font-size:1.22rem}
+ #dock strong img{border-radius:8px}
+ #dock:before{display:none}
+ #dock button{height:48px;flex-direction:row;justify-content:start;padding-inline:16px;gap:13px;font-size:.96rem;font-weight:450;border-radius:16px}
+ #dock button+button{margin-top:4px}
+ #dock button[aria-current]{background:linear-gradient(155deg,var(--shine),transparent),color-mix(in srgb,var(--blue) 9%,var(--plate));box-shadow:inset 0 1px 2px var(--edge),0 1px 5px var(--ring)}
+ #dock button:enabled:hover{filter:none}
+ @media(hover:hover) and (pointer:fine){
+  #dock button:not([aria-current]):hover{background:var(--ring)}
+ }
+ #historyPage,#settingsPage{max-width:740px;margin:0}
+ output{bottom:30px}
+}
+@media(min-width:800px) and (max-width:1019px){
+ #dashboard main{display:block}
+ #dashboard main>section:not(.log){display:block}
+}
+@media(prefers-reduced-motion:no-preference){
+ #dock:before{transition:transform .32s cubic-bezier(.2,.88,.31,1.1)}
+ #dock button{transition:color .18s ease,scale .2s ease}
+ @media(max-width:799px){#dock button:active{scale:.93}}
+ @media(min-width:800px){
+  @keyframes selectTab{from{scale:.97;opacity:.8}}
+  #dock button[aria-current]{animation:selectTab .17s ease-out}
+ }
+ @keyframes arrive{from{transform:translateY(90%);opacity:.8}}
+ @keyframes appear{from{transform:scale(.96);opacity:.5}}
+ @media(max-width:799px){dialog[open]:not(.decision){animation:arrive .32s cubic-bezier(.2,.84,.2,1)}}
+ @media(min-width:800px){dialog[open]:not(.decision){animation:appear .19s ease-out}}
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){
+ :root{--glass:var(--card);--glassFilter:none}
+ dialog[open]:not(.decision),.historyTop,#calendar{background:var(--bg)}
+}
+.support a{color:var(--blue);text-underline-offset:3px}
+.support{text-align:center;margin-block:18px}
+#deleteAccount{border-top:1px solid var(--line)}
+.removal{padding:16px;line-height:1.4;font-size:.95rem}
+.removal p+p{margin-top:12px}
