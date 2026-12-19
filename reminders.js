@@ -1,3 +1,4 @@
+import {isLift} from './common.js'
 import {encryptNotification,vapidHeaders} from '@block65/webcrypto-web-push'
 export function validEndpoint(value){
  try{
@@ -34,9 +35,16 @@ export function windowFor(row,c){
 export function notification(kind,rows,day){
  if(kind==='test')return {title:'Reminders are on',body:'Tap to check your goals.'}
  if(kind==='lift'){
-  const lifts=rows.filter(x=>['liftA','liftB'].includes(x.type)&&x.exercises?.some(e=>e.sets.some(s=>s.reps>0))).length
-  if(lifts>=3)return
-  return {title:lifts===2?'One more lift to go':(3-lifts)+' lifts to go',body:'You’ve logged '+lifts+' of 3 lifts this week.'}
+  const target=rows.filter(x=>x.type==='weekly'&&x.day<=day).sort((a,b)=>b.day.localeCompare(a.day)||b.time-a.time)[0]
+  if(!target)return
+  const remaining=[]
+  for(const [key,count] of [['lifts',rows.filter(isLift).length],['runs',rows.filter(x=>x.type==='run').length]]){
+   const left=target[key]-count
+   if(left>0)remaining.push(left+' '+(left===1?key.slice(0,-1):key))
+  }
+  if(!remaining.length)return
+  const title=remaining.join(' and ').replace(/^1 (lift|run)$/,'One more $1')+' to go'
+  return {title,body:'Finish your weekly training goals by Sunday.'}
  }
  const goal=rows.filter(x=>x.type==='goals'&&x.day<=day).sort((a,b)=>b.day.localeCompare(a.day)||b.time-a.time)[0]
  if(!goal)return
@@ -64,7 +72,7 @@ export async function deliver(env,row,c,kind,send=fetch){
  let message=notification(kind,[],c.day)
  if(kind!=='test'){
   const {results}=await db.prepare(`SELECT body FROM entries WHERE owner=? AND json_extract(body,'$.day')<=?
-   AND (json_extract(body,'$.type')='goals' OR (json_extract(body,'$.day')>=? AND json_extract(body,'$.type') IN ('meal','liftA','liftB')))
+   AND (json_extract(body,'$.type') IN ('goals','weekly') OR (json_extract(body,'$.day')>=? AND json_extract(body,'$.type') IN ('meal','liftA','liftB','run')))
    AND id NOT IN (SELECT json_extract(body,'$.target') FROM entries WHERE owner=? AND json_extract(body,'$.type')='remove' AND json_extract(body,'$.target') IS NOT NULL)`).bind(row.subject,c.day,c.week,row.subject).all()
   const rows=results.map(x=>JSON.parse(x.body))
   message=notification(kind,rows,c.day)

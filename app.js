@@ -1,4 +1,4 @@
-import {workoutPlans,mealKey,localDay,valid,active,migrate,LogIndex,monthActivity,meetsGoal,historyDays,runClock,runTimes,runDetail} from './common.js'
+import {weekStart,isLift,workoutPlans,mealKey,localDay,valid,active,migrate,LogIndex,monthActivity,meetsGoal,historyDays,runClock,runTimes,runDetail} from './common.js'
 const onMac=location.hostname==='127.0.0.1'
 const hosted=location.hostname==='stride.ankitpoudyal.com'
 // Only the installed phone app owns touch gestures. Keep browser zoom available.
@@ -625,12 +625,12 @@ function render(){
  renderCalendar()
  const today=indexLog.day(selectedDay)
  const meal=today.filter(x=>x.type==='meal'),goal=goals()
- const d=new Date(selectedDay+'T12:00')
- d.setDate(d.getDate()-(d.getDay()+6)%7)
+ const monday=weekStart(selectedDay)
+ const d=new Date(monday+'T12:00')
  let lifts=0,runs=0
  for(let i=0;i<7;i++){
   for(const row of indexLog.dates.get(localDay(d))||[]){
-   if(templates[row.type]&&setCount(row))lifts++
+   if(isLift(row))lifts++
    if(row.type==='run')runs++
   }
   d.setDate(d.getDate()+1)
@@ -639,25 +639,35 @@ function render(){
  const ongoing=today.find(x=>templates[x.type]&&x.inProgress)
  const plans=workoutPlans(indexLog)
  const last=plans.findIndex(p=>p.key===(latest?.routineId||latest?.type))
- const plan=plans.find(p=>p.key===(selectedLift||ongoing?.routineId||ongoing?.type))||plans[(last+1)%plans.length]
+ const plan=plans.find(p=>p.key===(selectedLift||ongoing?.routineId||ongoing?.type))||(plans.length?plans[(last+1)%plans.length]:null)
  const session=today.find(x=>templates[x.type]&&x.inProgress&&(x.routineId||x.type)===plan?.key)
  const type=plan?.key==='liftB'?'liftB':'liftA'
  const training=$('#training')
  if(!training.firstChild){
   training.innerHTML=`<div class="work"><span class="tile">${icon(type,25)}</span><div class="grow"><b></b><small></small></div>
    <button class="primary"></button></div>
-   <div class="pair"><span class="weekProgress"><span aria-hidden="true"><i></i><i></i><i></i></span><span></span></span><button data-new="run">${icon('run',18)}<span></span></button></div>`
+   <div class="pair"><button class="weekProgress" aria-label="Weekly goals"></button><button data-new="run">${icon('run',18)}Log Run</button></div>`
+  $('.weekProgress').onclick=()=>weeklyEditor()
  }
- setText($('.work b'),session?.name||plan?.name||'Create a workout')
- setText($('.work small'),session?detail(session)+' logged':plan?plan.moves.length+(plan.moves.length===1?' exercise':' exercises'):'Add exercises and sets')
+ const weekly=indexLog.latest('weekly',monday)
+ const targets=currentTargets()
+ const setup=!targets&&!plan
+ const runOnly=!plan&&!targets?.lifts&&!!targets?.runs
+ $('#choose').hidden=!plan&&!runOnly
+ setText($('#choose'),plan?'Switch':'New Workout')
+ setText($('.work b'),session?.name||plan?.name||(setup?'Your training':runOnly?'Running':'Create a workout'))
+ setText($('.work small'),session?detail(session)+' logged':plan?plan.moves.length+(plan.moves.length===1?' exercise':' exercises'):setup?'Set goals and add workouts':runOnly?'Track distance and pace':'Add exercises and sets')
+ paintHTML($('.work .tile'),icon(runOnly?'run':type,25))
  const start=$('.work button')
- start.onclick=()=>plan?startLift(type,session||{},plan):planEditor(null,()=>dialog.close())
- setText(start,session?'Resume':plan?'Start':'Set Up')
- $('#planIntro').hidden=!plan||!!(indexLog.groups.get('routine')?.size||indexLog.groups.get('liftA')?.size||indexLog.groups.get('liftB')?.size)
- const bars=training.querySelectorAll('.weekProgress i')
- bars.forEach((bar,i)=>bar.classList.toggle('complete',lifts>i))
- setText($('.weekProgress span:last-child'),lifts>=3?lifts+' lifts · Goal met':lifts+' of 3 lifts this week')
- setText($('#training [data-new="run"] span'),'Log Run'+(runs?' ('+runs+')':''))
+ start.onclick=()=>plan?startLift(type,session||{},plan):setup?weeklyEditor():runOnly?edit('run'):planEditor(null,()=>dialog.close())
+ setText(start,session?'Resume':plan?'Start':setup?'Set Up':runOnly?'Log Run':'Create')
+ $('#training [data-new="run"]').hidden=!!runOnly
+ const progress=(label,count,target)=>`<span class="weeklyStat${target&&count>=target?' reached':''}">${count}${target?' / '+target:''} ${(target||count)===1?label:label+'s'}${target&&count>=target?icon('check',14):''}</span>`
+ const summary=progress('lift',lifts,weekly?.lifts)+progress('run',runs,weekly?.runs)
+ const progressButton=$('.weekProgress')
+ progressButton.hidden=setup
+ paintHTML(progressButton,'<span class="weekCaption" aria-hidden="true">This week</span>'+summary)
+ progressButton.setAttribute('aria-label',Array.from(progressButton.querySelectorAll('.weeklyStat'),s=>s.textContent).join(', ')+ ' this week. Edit weekly goals')
  function stat(key,label,unit,symbol){
   const value=meal.reduce((s,m)=>s+(m[key]||0),0),target=goal[key]
   const hit=meal.length>0&&meal.every(m=>m[key]!=null)&&meetsGoal(goal,key,value)
@@ -793,8 +803,20 @@ function planEditor(plan,back){
   }catch(err){notice(err.message)}
  }
 }
-$('#choose').onclick=chooseWorkout
-$('#planIntro').onclick=()=>manageWorkouts(()=>dialog.close())
+const currentTargets=()=>indexLog.latest('weekly',weekStart(localDay()))
+function weeklyEditor(back=()=>dialog.close()){
+ const current=currentTargets()
+ let create=false
+ const input=(key,title)=>`<label>${title}<input type="number" name="${key}" value="${current?.[key]||''}" min="0" max="99" step="1" inputmode="numeric" placeholder="Off"></label>`
+ show('Weekly Goals',`<div class="weeklyFields group">${input('lifts','Lifting sessions')}${input('runs','Runs')}</div>
+ <p class="prefFooter">Weeks start on Monday. Leave a goal blank to turn it off. A lift counts once you log a set.</p>`,async f=>{
+  if(!current&&!f.get('lifts')&&!f.get('runs'))throw Error('Enter a weekly goal, or use 0 to track without a target.')
+  const lifts=Number(f.get('lifts')),runs=Number(f.get('runs'))
+  await save([{...base('weekly'),day:weekStart(localDay()),lifts,runs}])
+  create=lifts>0&&!workoutPlans(indexLog).length
+ },'Save',()=>create?planEditor(null,back):back())
+}
+$('#choose').onclick=()=>workoutPlans(indexLog).length?chooseWorkout():planEditor(null,()=>dialog.close())
 $('#meals').onclick=()=>{
  show('Saved Meals','<div class="group">'+(favorites().map(x=>item(x,'log')).join('')||'<p class="empty">No saved meals yet</p>')+'</div><div class="buttons"><button type="button" data-new="saved">Save a meal</button></div>')
 }
@@ -1271,7 +1293,7 @@ async function phoneReminders(){
   reminderPage('<p class="hint">On iPhone, add Stride to your Home Screen from Safari and open it there. Push requires iOS 16.4 or later.</p>')
   return
  }
- reminderPage(`<p class="hint">One nutrition reminder a day at most, plus one lifting reminder Friday through Sunday if you’re below three lifts. Checks use synced entries.</p>
+ reminderPage(`<p class="hint">One nutrition reminder a day at most, plus one training reminder Friday through Sunday if you’re behind on lifts or runs. Checks use synced entries.</p>
  <div id="phoneSetup" class="phoneSetup"></div><p id="phoneStatus" class="hint" role="status">Checking this device…</p>`)
  const panel=$('#phoneSetup'),status=$('#phoneStatus')
  let reg,sub,info
@@ -1430,10 +1452,12 @@ async function finishDeletion(){
  await notice('Couldn’t confirm deletion. Reconnect and reopen Stride to check your account.')
 }
 function openSettings(){
- const goal=goals()
+ const goal=goals(),weekly=currentTargets()
+ const targets=weekly?[weekly.lifts&&weekly.lifts+(weekly.lifts===1?' lift':' lifts'),weekly.runs&&weekly.runs+(weekly.runs===1?' run':' runs')].filter(Boolean).join(' · ')||'Off':'Set lifting and running goals'
  settingsPage('Settings',`
   <div class="prefGroup">
    ${preference('goals','Daily Goals','goals','',[goal.calories>0&&fmt(goal.calories)+' kcal',goal.protein>0&&fmt(goal.protein)+' g protein'].filter(Boolean).join(' · ')||'Set calories and protein')}
+   ${preference('weeklyGoals','Weekly Goals','run','',targets)}
    ${preference('workouts','My Workouts','liftA',workoutPlans(indexLog).length)}
    ${preference('manageMeals','Saved Meals','meal',favorites().length)}
    ${hosted?preference('phoneReminders','Reminders','bell'):''}
@@ -1453,7 +1477,8 @@ function openSettings(){
   const {calories,protein,calorieMode}=goal
   edit('goals',{calories,protein,calorieMode},openSettings)
  }
- $('#workouts').onclick=()=>manageWorkouts(openSettings)
+ $('#weeklyGoals').onclick=()=>weeklyEditor(openSettings)
+ $('#workouts').onclick=()=>!weekly&&!workoutPlans(indexLog).length?weeklyEditor(openSettings):manageWorkouts(openSettings)
  $('#manageMeals').onclick=()=>manageMeals()
  $('#openData').onclick=openData
  $('#iconOptions').onclick=iconOptions

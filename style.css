@@ -297,10 +297,21 @@ body{padding-bottom:calc(32px + env(safe-area-inset-bottom))}
 .work small,.row small{margin-top:2px}
 .tile{border-radius:13px;background:#24b966;color:#fff;width:44px;height:44px}
 .work .primary{min-height:38px;padding-inline:19px}
-.weekProgress{display:flex;gap:8px;align-items:center}
-.weekProgress>span:first-child{display:flex;gap:3px}
-.weekProgress i{height:7px;width:11px;border-radius:6px;background:var(--line)}
-.weekProgress .complete{background:#30c96d}
+.pair .weekProgress{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-start;font-variant-numeric:tabular-nums;font-size:.84rem;color:var(--sub)}
+.weekCaption{width:100%;font-size:.76rem;text-align:left}
+#training .weekProgress{row-gap:1px;padding-block:7px}
+.weeklyStat{display:inline-flex;align-items:center;gap:3px}
+.weeklyStat.reached{color:#198343}
+@media(prefers-color-scheme:dark){.weeklyStat.reached{color:#30d158}}
+#training .pair [data-new]{flex:none}
+#training .pair .weekProgress+button:before{display:none}
+#training .weekProgress[hidden]+button{width:100%}
+#training .weekProgress[hidden]{display:none}
+.entry .weeklyFields label{display:flex;align-items:center;justify-content:space-between;color:var(--ink);font-size:1rem;margin:0;min-height:56px}
+.weeklyFields label+label{border-top:1px solid var(--line)}
+.entry .weeklyFields input{margin:0;text-align:right;max-width:5rem;padding:0;color:var(--blue);background:none;font-variant-numeric:tabular-nums;appearance:textfield}
+.weeklyFields input::-webkit-inner-spin-button{-webkit-appearance:none}
+.prefGlyph.run{background:#ff9500}
 #stats{align-items:stretch;gap:22px;padding:16px 0}
 #stats>div{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
 #stats b{min-height:22px;font-size:.88rem;line-height:1.2;flex-wrap:wrap}
@@ -363,13 +374,10 @@ dialog:has(.entry){padding-top:0}
  #title{font-size:1.67rem}
  #stats{gap:12px}
  #stats b{font-size:.8rem}
- .weekProgress i{width:8px}
- .weekProgress{gap:5px}
- .pair .weekProgress{font-size:.79rem}
+ .pair .weekProgress{font-size:.79rem;gap:4px 8px}
  .work{gap:10px}
 }
 @media(max-width:355px){
- .weekProgress>span:first-child{display:none}
  #title{font-size:1.48rem}
  .toolbar{gap:5px}
 }
@@ -481,7 +489,7 @@ dialog :is(.sheetbar,.entryBar,.prefsBar):before{content:"";position:absolute;in
 dialog .sheetbar b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .entryBar button:last-child:not(:disabled){background:var(--blue);color:var(--card);padding-inline:15px;border-radius:24px;min-height:36px;font-size:.9rem}
 .entryBar button:first-child{font-size:.94rem}
-#planIntro,.newPlan{width:100%;font-size:.92rem}
+.newPlan{width:100%;font-size:.92rem}
 .newPlan{border-radius:18px;background:var(--card);margin-top:12px;min-height:50px}
 .moveLabels,.moveRow{display:grid;grid-template-columns:minmax(0,1fr) 48px 40px 40px;gap:3px;align-items:center}
 .moveLabels{color:var(--sub);font-size:.82rem;margin:18px 0 5px}

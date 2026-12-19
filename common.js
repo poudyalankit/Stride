@@ -3,12 +3,16 @@ export function mealKey(name){
     .replace(/^(?:i )?(?:just )?(?:had|ate|log|logged|finished) /,'')
     .replace(/^(?:my |a |the )?(?:normal |usual |regular )?/,'').trim()
 }
-const starterPlans=[
- ['liftA','Workout A',['Hack Squat','Incline DB Press','Chest-Supported Row','Lat Pulldown']],
- ['liftB','Workout B',['Leg Press','Machine Chest Press','Seated Cable Row','Seated Leg Curl']]
-].map(([key,name,names],order)=>({key,name,order,moves:names.map(name=>({name,count:3}))}))
+export function weekStart(date){
+ const monday=new Date(date+'T12:00')
+ monday.setDate(monday.getDate()-(monday.getDay()+6)%7)
+ return localDay(monday)
+}
+export function isLift(row){
+ return (row.type==='liftA'||row.type==='liftB')&&row.exercises?.some(e=>e.sets.some(s=>s.reps>0))
+}
 export function workoutPlans(log){
- const plans=new Map(starterPlans.map(p=>[p.key,p]))
+ const plans=new Map()
  for(const p of log.group('routine').reverse()){
   if(p.archived)plans.delete(p.key)
   else plans.set(p.key,p)
@@ -27,7 +31,8 @@ export function valid(r){
   &&Number.isFinite(r.time)&&typeof r.day==='string'
   return r && typeof r.day==='string' && typeof r.id==='string' && /^[\w-]{1,100}$/.test(r.id)
     && /^\d{4}-\d\d-\d\d$/.test(r.day) && Number.isFinite(Date.parse(r.day))
-    && Number.isFinite(r.time) && ['meal','saved','weight','liftA','liftB','run','goals','remove','routine'].includes(r.type)
+    && Number.isFinite(r.time) && ['meal','saved','weight','liftA','liftB','run','goals','remove','routine','weekly'].includes(r.type)
+    && (r.type!=='weekly'||[r.lifts,r.runs].every(n=>Number.isInteger(n)&&n>=0&&n<=99))
     && (r.type!=='routine'||validPlan(r))
     && ['calories','protein','lb','miles','minutes'].every(k=>r[k]==null || (Number.isFinite(r[k]) && r[k]>=0))
     && (r.exercises==null||Array.isArray(r.exercises)&&r.exercises.every(e=>e&&typeof e.name==='string'&&Array.isArray(e.sets)&&e.sets.every(s=>s&&typeof s==='object')))
@@ -139,7 +144,7 @@ export class LogIndex {
  day(date){
   if(!this.dates.has(date))return []
   if(!this.dayCache.has(date)){
-   const rows=Array.from(this.dates.get(date)).filter(x=>x.type!=='saved'&&x.type!=='routine').sort((a,b)=>b.time-a.time)
+   const rows=Array.from(this.dates.get(date)).filter(x=>x.type!=='saved'&&x.type!=='routine'&&x.type!=='weekly').sort((a,b)=>b.time-a.time)
    this.dayCache.set(date,rows)
   }
   return this.dayCache.get(date).slice()
@@ -193,7 +198,7 @@ export function monthActivity(log,month){
   let lift=false,run=false,calories=0,protein=0,complete=true,meals=0
   for(const row of log.dates.get(date)||[]){
    if(row.type==='run')run=true
-   if((row.type==='liftA'||row.type==='liftB')&&row.exercises?.some(e=>e.sets.some(s=>s.reps>0)))lift=true
+   if(isLift(row))lift=true
    if(row.type!=='meal')continue
    meals++
    if(goal.calories>0&&row.calories==null)complete=false

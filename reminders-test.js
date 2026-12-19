@@ -19,9 +19,17 @@ assert(!needed('evening',[goal,meal,meal],day))
 assert(!needed('evening',[{...goal,calorieMode:'max',protein:50},meal],day))
 assert(!needed('evening',[],day))
 const lift={type:'liftB',exercises:[{sets:[{reps:5}]}]}
-assert(!needed('lift',[lift,lift,lift],day))
-assert(needed('lift',[lift,lift],day))
-assert.equal(notification('lift',[lift,lift],day).title,'One more lift to go')
+const weekly={type:'weekly',day:c.week,lifts:3,runs:0,time:1}
+assert(!needed('lift',[lift],day))
+assert(!needed('lift',[weekly,lift,lift,lift],day))
+assert(needed('lift',[weekly,lift,lift],day))
+assert.equal(notification('lift',[weekly,lift,lift],day).title,'One more lift to go')
+const both={...weekly,lifts:2,runs:2,time:2},run={type:'run'}
+assert.equal(notification('lift',[weekly,both,lift],day).title,'1 lift and 2 runs to go')
+assert.equal(notification('lift',[both,lift,lift,run],day).title,'One more run to go')
+assert(!needed('lift',[both,lift,lift,run,run],day))
+assert(!needed('lift',[{...both,lifts:0},run,run],day))
+assert(!needed('lift',[{...both,lifts:0,runs:0}],day))
 const partial={...meal,calories:1500,protein:85}
 assert.deepEqual(notification('evening',[goal,partial],day),{title:'500 calories to go',body:'You also have 15 g of protein left for today.'})
 assert.equal(notification('evening',[{...goal,calorieMode:'max'},partial],day).title,'15 g of protein to go')
@@ -44,6 +52,7 @@ const enableOther=await preferences(new Request('https://example.org/',{method:'
 assert.equal(enableOther.status,409)
 assert((await (await pref('status')).json()).enabled)
 env.DB.prepare('INSERT INTO entries(owner,id,body) VALUES(?,?,?)').bind('owner','goal',JSON.stringify(goal)).run()
+env.DB.prepare('INSERT INTO entries(owner,id,body) VALUES(?,?,?)').bind('owner','weekly',JSON.stringify(weekly)).run()
 let sent=0
 send=async (url,opts)=>{
  assert.equal(url,sub.endpoint)
