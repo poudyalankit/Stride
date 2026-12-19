@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8">
+<title>Stride local storage benchmark</title>
+<pre>Running…</pre>
+<script type="module">
+import {LogIndex,active} from './common.js'
+const start=performance.now()
+const name='bench-'+crypto.randomUUID()
+const db=await new Promise(resolve=>{
+ const req=indexedDB.open(name,1)
+ req.onupgradeneeded=()=>['entries','queue','meta'].forEach(k=>req.result.createObjectStore(k))
+ req.onsuccess=()=>resolve(req.result)
+})
+function write(items,enqueue){
+ return new Promise(resolve=>{
+ const tx=db.transaction(['entries','queue','meta'],'readwrite')
+ for(const row of items){
+   tx.objectStore('entries').put(row,row.id)
+   if(enqueue)tx.objectStore('queue').put(row,row.id)
+ }
+ tx.oncomplete=resolve
+ })
+}
+function read(){
+ return new Promise(resolve=>{
+ const req=db.transaction('entries').objectStore('entries').getAll()
+ req.onsuccess=()=>resolve(req.result)
+ })
+}
+const dates=Array.from({length:1825},(_,i)=>new Date(Date.UTC(2021,0,i+1)).toISOString().slice(0,10))
+const data=dates.flatMap((day,i)=>['meal','meal','meal','weight',i%2?'liftA':'run'].map((type,k)=>({id:String(i*5+k),day,time:i*5+k,type,name:'Test',calories:500,protein:25})))
+await write(data,false)
+const index=new LogIndex()
+const init=performance.now()
+index.add(await read())
+const initial=performance.now()-init
+const samples=[[],[]]
+for(let i=0;i<48;i++){
+ const x={id:crypto.randomUUID(),time:100000+i,day:dates.at(-1),type:'meal',calories:500,name:'Test'}
+ const begin=performance.now()
+ await write([x],true)
+ if(i%2)index.add([x])
+ else{
+  const rows=active(await read())
+  if(rows[0].id!==x.id)throw Error()
+ }
+ const elapsed=performance.now()-begin
+ if(i%2===0)index.add([x])
+ if(i>=8)samples[i%2].push(elapsed)
+}
+db.close()
+indexedDB.deleteDatabase(name)
+const [before,after]=samples.map(a=>a.sort((a,b)=>a-b)[10])
+document.querySelector('pre').textContent=JSON.stringify({initial,before,after,speedup:before/after,samples:samples[0].length})
+</script>

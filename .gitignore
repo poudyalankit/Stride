@@ -1,0 +1,12 @@
+dist/
+node_modules/
+.wrangler/
+.dev.vars*
+.openai/
+.env*
+.DS_Store
+*.sqlite*
+*.log
+*.pem
+*.key
+drizzle/meta/

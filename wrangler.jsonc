@@ -1,0 +1,17 @@
+{
+  "name": "stride-ankitpoudyal",
+  "pages_build_output_dir": "dist/pages",
+  "compatibility_date": "2026-12-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "stride-fitness",
+      "database_id": "027ca26b-9a04-4685-a3d7-fb29a9eb9974",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "vars": {
+    "STRIDE_SIGNUPS": "open",
+    "GOOGLE_CLIENT_ID": "502143988356-cekajv6c2jmok9h1l9tsdg6scudfkfdg.apps.googleusercontent.com"
+  }
+}

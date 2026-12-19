@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS reminder_keys (
+ session TEXT PRIMARY KEY REFERENCES reminders(session) ON DELETE CASCADE,
+ digest TEXT NOT NULL UNIQUE,
+ checked INTEGER
+);
